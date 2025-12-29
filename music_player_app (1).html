@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music Player</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .logo p {
+            color: #666;
+        }
+
+        .sign-in-screen, .mode-selection, .player-screen {
+            display: none;
+        }
+
+        .sign-in-screen.active, .mode-selection.active, .player-screen.active {
+            display: block;
+        }
+
+        .google-btn {
+            background: #4285f4;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: background 0.3s;
+        }
+
+        .google-btn:hover {
+            background: #357ae8;
+        }
+
+        .mode-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 20px;
+            border-radius: 15px;
+            font-size: 18px;
+            cursor: pointer;
+            width: 100%;
+            margin: 15px 0;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .mode-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .user-info {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .user-info img {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            margin-bottom: 10px;
+        }
+
+        .search-box {
+            margin: 20px 0;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #eee;
+            border-radius: 50px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .search-box input:focus {
+            border-color: #667eea;
+        }
+
+        .search-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 10px;
+            width: 100%;
+        }
+
+        .search-btn:hover {
+            background: #5568d3;
+        }
+
+        .file-upload {
+            margin: 20px 0;
+        }
+
+        .file-upload input {
+            display: none;
+        }
+
+        .file-upload label {
+            display: block;
+            background: #f0f0f0;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .file-upload label:hover {
+            background: #e0e0e0;
+        }
+
+        .playlist {
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .song-item {
+            background: #f9f9f9;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .song-item:hover {
+            background: #e9e9e9;
+        }
+
+        .song-item.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .player-controls {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+
+        .player-controls audio {
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .now-playing {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .now-playing h3 {
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .back-btn {
+            background: #ddd;
+            color: #333;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .back-btn:hover {
+            background: #ccc;
+        }
+
+        .loading {
+            text-align: center;
+            color: #667eea;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <h1>🎵 MusicHub</h1>
+            <p>Your Personal Music Player</p>
+        </div>
+
+        <!-- Sign In Screen -->
+        <div class="sign-in-screen active">
+            <button class="google-btn" id="signInBtn">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                    <path d="M19.6 10.2273C19.6 9.51823 19.5364 8.83641 19.4182 8.18186H10V12.0501H15.3818C15.15 13.3001 14.4455 14.3592 13.3864 15.0682V17.5773H16.6182C18.5091 15.8364 19.6 13.2728 19.6 10.2273Z" fill="#4285F4"/>
+                    <path d="M10 20C12.7 20 14.9636 19.1045 16.6182 17.5773L13.3864 15.0682C12.4909 15.6682 11.3455 16.0227 10 16.0227C7.39545 16.0227 5.19091 14.2636 4.40455 11.9H1.06364V14.4909C2.70909 17.7591 6.09091 20 10 20Z" fill="#34A853"/>
+                    <path d="M4.40455 11.9C4.20455 11.3 4.09091 10.6591 4.09091 10C4.09091 9.34091 4.20455 8.7 4.40455 8.1V5.50909H1.06364C0.386364 6.85909 0 8.38636 0 10C0 11.6136 0.386364 13.1409 1.06364 14.4909L4.40455 11.9Z" fill="#FBBC04"/>
+                    <path d="M10 3.97727C11.4682 3.97727 12.7864 4.48182 13.8227 5.47273L16.6909 2.60455C14.9591 0.990909 12.6955 0 10 0C6.09091 0 2.70909 2.24091 1.06364 5.50909L4.40455 8.1C5.19091 5.73636 7.39545 3.97727 10 3.97727Z" fill="#EA4335"/>
+                </svg>
+                Sign in with Google
+            </button>
+        </div>
+
+        <!-- Mode Selection Screen -->
+        <div class="mode-selection">
+            <div class="user-info">
+                <img id="userPhoto" src="" alt="User">
+                <h3 id="userName"></h3>
+                <p id="userEmail"></p>
+            </div>
+            <h2 style="text-align: center; margin-bottom: 20px; color: #333;">Choose Music Source</h2>
+            <button class="mode-btn" id="deviceBtn">
+                📁 Play from Device
+            </button>
+            <button class="mode-btn" id="onlineBtn">
+                🌐 Play Online Music
+            </button>
+        </div>
+
+        <!-- Player Screen -->
+        <div class="player-screen">
+            <div class="user-info">
+                <h3 id="playerUserName"></h3>
+            </div>
+
+            <!-- Device Mode -->
+            <div id="deviceMode" style="display: none;">
+                <div class="file-upload">
+                    <input type="file" id="fileInput" accept="audio/*" multiple>
+                    <label for="fileInput">
+                        📁 Choose Audio Files<br>
+                        <small>Select one or more audio files</small>
+                    </label>
+                </div>
+                <div class="playlist" id="devicePlaylist"></div>
+            </div>
+
+            <!-- Online Mode -->
+            <div id="onlineMode" style="display: none;">
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Search for songs...">
+                    <button class="search-btn" id="searchBtn">🔍 Search</button>
+                </div>
+                <div class="loading" id="loadingMsg" style="display: none;">Searching...</div>
+                <div class="playlist" id="onlinePlaylist"></div>
+            </div>
+
+            <!-- Player Controls -->
+            <div class="player-controls" id="playerControls" style="display: none;">
+                <div class="now-playing">
+                    <h3>Now Playing</h3>
+                    <p id="currentSong">-</p>
+                </div>
+                <audio id="audioPlayer" controls></audio>
+            </div>
+
+            <button class="back-btn" id="backBtn">← Back to Mode Selection</button>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentObjectURL = null;
+        let currentUser = null;
+        let currentMode = null;
+        let deviceFiles = [];
+
+        // Initialize event listeners when DOM is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('signInBtn').addEventListener('click', googleSignIn);
+            document.getElementById('deviceBtn').addEventListener('click', () => selectMode('device'));
+            document.getElementById('onlineBtn').addEventListener('click', () => selectMode('online'));
+            document.getElementById('fileInput').addEventListener('change', loadDeviceFiles);
+            document.getElementById('searchBtn').addEventListener('click', searchMusic);
+            document.getElementById('searchInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') searchMusic();
+            });
+            document.getElementById('backBtn').addEventListener('click', backToModeSelection);
+        });
+
+        // Simulate Google Sign In
+        function googleSignIn() {
+            currentUser = {
+                name: "Demo User",
+                email: "demo@example.com",
+                photo: "https://via.placeholder.com/60"
+            };
+
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('userEmail').textContent = currentUser.email;
+            document.getElementById('userPhoto').src = currentUser.photo;
+            document.getElementById('playerUserName').textContent = currentUser.name;
+
+            showScreen('mode-selection');
+        }
+
+        function showScreen(screen) {
+            document.querySelectorAll('.sign-in-screen, .mode-selection, .player-screen').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.querySelector('.' + screen).classList.add('active');
+        }
+
+        function selectMode(mode) {
+            currentMode = mode;
+            showScreen('player-screen');
+
+            if (mode === 'device') {
+                document.getElementById('deviceMode').style.display = 'block';
+                document.getElementById('onlineMode').style.display = 'none';
+            } else {
+                document.getElementById('deviceMode').style.display = 'none';
+                document.getElementById('onlineMode').style.display = 'block';
+            }
+        }
+
+        function loadDeviceFiles() {
+            const fileInput = document.getElementById('fileInput');
+            deviceFiles = Array.from(fileInput.files);
+            const playlist = document.getElementById('devicePlaylist');
+            playlist.innerHTML = '';
+
+            if (deviceFiles.length === 0) {
+                playlist.innerHTML = '<p style="text-align: center; color: #999;">No files selected</p>';
+                return;
+            }
+
+            deviceFiles.forEach((file, index) => {
+                const songItem = document.createElement('div');
+                songItem.className = 'song-item';
+                songItem.innerHTML = `
+                    <span>🎵 ${file.name}</span>
+                    <span>▶️</span>
+                `;
+                songItem.addEventListener('click', () => playDeviceFile(file, index));
+                playlist.appendChild(songItem);
+            });
+        }
+
+        function playDeviceFile(file, index) {
+            const audioPlayer = document.getElementById('audioPlayer');
+            
+            if (currentObjectURL) {
+                URL.revokeObjectURL(currentObjectURL);
+                currentObjectURL = null;
+            }
+            
+            audioPlayer.pause();
+            audioPlayer.removeAttribute('src');
+            audioPlayer.load();
+            
+            currentObjectURL = URL.createObjectURL(file);
+            audioPlayer.src = currentObjectURL;
+            
+            document.getElementById('currentSong').textContent = file.name;
+            document.getElementById('playerControls').style.display = 'block';
+            
+            document.querySelectorAll('#devicePlaylist .song-item').forEach((item, i) => {
+                item.classList.toggle('active', i === index);
+            });
+            
+            audioPlayer.oncanplay = function() {
+                audioPlayer.play().catch(error => {
+                    console.error('Play error:', error);
+                    alert('Cannot play this file. Please try an MP3, WAV, or OGG file.');
+                });
+                audioPlayer.oncanplay = null;
+            };
+            
+            audioPlayer.onerror = function() {
+                alert('Error loading audio file: ' + file.name + '\n\nPlease ensure it\'s a valid audio file (MP3, WAV, OGG).');
+            };
+
+            audioPlayer.onended = () => {
+                if (index + 1 < deviceFiles.length) {
+                    playDeviceFile(deviceFiles[index + 1], index + 1);
+                }
+            };
+        }
+
+        function searchMusic() {
+            const query = document.getElementById('searchInput').value.trim();
+            if (!query) {
+                alert('Please enter a song name');
+                return;
+            }
+
+            const loadingMsg = document.getElementById('loadingMsg');
+            const playlist = document.getElementById('onlinePlaylist');
+            
+            loadingMsg.style.display = 'block';
+            playlist.innerHTML = '';
+
+            setTimeout(() => {
+                loadingMsg.style.display = 'none';
+                
+                const results = [
+                    { title: `${query} - Official Audio`, url: 'demo1' },
+                    { title: `${query} - Live Performance`, url: 'demo2' },
+                    { title: `${query} - Acoustic Version`, url: 'demo3' },
+                    { title: `${query} - Remix`, url: 'demo4' }
+                ];
+
+                results.forEach((song, index) => {
+                    const songItem = document.createElement('div');
+                    songItem.className = 'song-item';
+                    songItem.innerHTML = `
+                        <span>🎵 ${song.title}</span>
+                        <span>▶️</span>
+                    `;
+                    songItem.addEventListener('click', () => playOnlineSong(song, index));
+                    playlist.appendChild(songItem);
+                });
+
+                const note = document.createElement('div');
+                note.style.cssText = 'text-align: center; color: #999; margin-top: 20px; font-size: 14px;';
+                note.textContent = 'Note: This is a demo. In production, integrate with YouTube API or music streaming services.';
+                playlist.appendChild(note);
+            }, 1000);
+        }
+
+        function playOnlineSong(song, index) {
+            document.getElementById('currentSong').textContent = song.title;
+            document.getElementById('playerControls').style.display = 'block';
+            
+            alert('Demo Mode: In production, this would play: ' + song.title + '\n\nIntegrate with YouTube API, Spotify API, or other music services to play actual audio.');
+
+            document.querySelectorAll('#onlinePlaylist .song-item').forEach((item, i) => {
+                item.classList.toggle('active', i === index);
+            });
+        }
+
+        function backToModeSelection() {
+            showScreen('mode-selection');
+            const audioPlayer = document.getElementById('audioPlayer');
+            
+            audioPlayer.pause();
+            
+            if (currentObjectURL) {
+                URL.revokeObjectURL(currentObjectURL);
+                currentObjectURL = null;
+            }
+            
+            audioPlayer.removeAttribute('src');
+            audioPlayer.load();
+            
+            document.getElementById('playerControls').style.display = 'none';
+            document.getElementById('devicePlaylist').innerHTML = '';
+            document.getElementById('onlinePlaylist').innerHTML = '';
+            document.getElementById('fileInput').value = '';
+            deviceFiles = [];
+        }
+    </script>
+</body>
+</html>
